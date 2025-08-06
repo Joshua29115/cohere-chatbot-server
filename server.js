@@ -38,12 +38,13 @@ async function loadDocuments() {
     './documents/tours.json',
     './documents/rest_countries.json',
     './documents/unesco_sites.json',
-    './documents/merged_countries.json'
+    './documents/merged_countries.json',
+    './documents/my_travel_data.json'
   ];
 
   const documents = [];
 //change to fit your documents
-  /*
+  
   for (const file of files) {
     try {
       const content = await fs.readFile(file, 'utf-8');
@@ -101,8 +102,19 @@ async function loadDocuments() {
             }
           });
         });
+      } else if (file.includes('my_travel_data')) {
+  json.forEach(item => {
+    documents.push({
+      id: `my_travel_${item.name}`,
+      data: {
+        title: item.name,
+        snippet: item.description
       }
-*/
+    });
+  });
+      }
+        
+
     } catch (err) {
       console.error(`Error reading ${file}:`, err);
     }
@@ -215,8 +227,7 @@ app.post('/generate', async (req, res) => {
         text: `${doc.data.title}. ${doc.data.snippet}`
       })),
       //CHANGE THIS TO FIT THE CONTEXT OG YOUR APP
-      preamble: 'You are a professional and friendly expert travel assistant named Y-TravelBot, working for Y-Travels. You must answer the users questions using ONLY the information provided in the documents below whenever possible. If a topic is not covered by the documents, you may use your own knowledge — but ONLY in the domain of travel and tourism. Stay strictly within this domain: travel, countries, cities, attractions, history, geography, local cuisine, culture, and things to do. DO NOT provide information about politics, economics, safety advice, or unrelated topics. Always write in a helpful, engaging tone suitable for a travel website audience. If country or place not refered to in documents please tell user to click generate itinerary in the nav bar',
-      temperature: 0.3
+    preamble: 'You are a professional travel assistant named Y-TravelBot at Y-Travels. Answer using ONLY documents for tours, countries, sites. If not covered, suggest generating itinerary. Be engaging and helpful.',      temperature: 0.3
     });
 
     console.log('Cohere chat response:', JSON.stringify(response, null, 2));
